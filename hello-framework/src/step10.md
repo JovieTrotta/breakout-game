@@ -3,18 +3,22 @@
 <head>
     <meta charset="utf-8" />
     <title>Gamedev Canvas Workshop - lesson 10: finishing up</title>
-    <style>* { padding: 0; margin: 0; } canvas { background: #eee; display: block; margin: 0 auto; }</style>
+    <style>
+    * { padding: 0; margin: 0; }
+    canvas { background: #E6E0DA; display: block; margin: 0 auto; }
+    button { display: block; margin: 0 auto; }
+    </style>
 </head>
 <body>
-
-<canvas id="myCanvas" width="480" height="320"></canvas>
+<canvas id="myCanvas" width="480" height="320"></canvas><br>
+<button id="startButton">Start Game</button>
 
 <script>
     var canvas = document.getElementById("myCanvas");
     var ctx = canvas.getContext("2d");
     var ballRadius = 10;
-    var x = canvas.width/2;
-    var y = canvas.height-30;
+    var x = canvas.width / 2;
+    var y = canvas.height - 30;
     var dx = 2;
     var dy = -2;
     var paddleHeight = 10;
@@ -31,19 +35,19 @@
     var brickOffsetLeft = 30;
     var score = 0;
     var lives = 3;
-
+    var gameOverFlag = false;
     var bricks = [];
+    let intervalId;
+    let gameResult;
     for(var c=0; c<brickColumnCount; c++) {
         bricks[c] = [];
         for(var r=0; r<brickRowCount; r++) {
             bricks[c][r] = { x: 0, y: 0, status: 1 };
         }
     }
-
     document.addEventListener("keydown", keyDownHandler, false);
     document.addEventListener("keyup", keyUpHandler, false);
     document.addEventListener("mousemove", mouseMoveHandler, false);
-
     function keyDownHandler(e) {
         if(e.code  == "ArrowRight") {
             rightPressed = true;
@@ -76,26 +80,27 @@
                         b.status = 0;
                         score++;
                         if(score == brickRowCount*brickColumnCount) {
-                            alert("YOU WIN, CONGRATS!");
-                            document.location.reload();
+                            //alert("YOU WIN, CONGRATS!");
+                            //document.location.reload();
+                            gameOverFlag = true;
+                            gameResult = "win";
                         }
                     }
                 }
             }
         }
     }
-
     function drawBall() {
         ctx.beginPath();
         ctx.arc(x, y, ballRadius, 0, Math.PI*2);
-        ctx.fillStyle = "#0095DD";
+        ctx.fillStyle = "#7e9b8a";
         ctx.fill();
         ctx.closePath();
     }
     function drawPaddle() {
         ctx.beginPath();
         ctx.rect(paddleX, canvas.height-paddleHeight, paddleWidth, paddleHeight);
-        ctx.fillStyle = "#0095DD";
+        ctx.fillStyle = "#cfb53b";
         ctx.fill();
         ctx.closePath();
     }
@@ -109,7 +114,7 @@
                     bricks[c][r].y = brickY;
                     ctx.beginPath();
                     ctx.rect(brickX, brickY, brickWidth, brickHeight);
-                    ctx.fillStyle = "#0095DD";
+                    ctx.fillStyle = "#799dc0";
                     ctx.fill();
                     ctx.closePath();
                 }
@@ -117,16 +122,17 @@
         }
     }
     function drawScore() {
-        ctx.font = "16px Arial";
-        ctx.fillStyle = "#0095DD";
+        ctx.font = "bold 16px Arial";
+        ctx.fillStyle = "#355e4a";
+        ctx.textAlign = "start";
         ctx.fillText("Score: "+score, 8, 20);
     }
     function drawLives() {
-        ctx.font = "16px Arial";
-        ctx.fillStyle = "#0095DD";
+        ctx.font = "bold 16px Arial";
+        ctx.fillStyle = "#355e4a";
+        ctx.textAlign = "start";
         ctx.fillText("Lives: "+lives, canvas.width-65, 20);
     }
-
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         drawBricks();
@@ -135,7 +141,11 @@
         drawScore();
         drawLives();
         collisionDetection();
-
+        if (gameOverFlag == true) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            endMessage();
+            return;
+        }
         if(x + dx > canvas.width-ballRadius || x + dx < ballRadius) {
             dx = -dx;
         }
@@ -149,8 +159,10 @@
             else {
                 lives--;
                 if(!lives) {
-                    alert("GAME OVER");
-                    document.location.reload();
+                    //alert("GAME OVER");
+                    //document.location.reload();
+                    gameOverFlag = true;
+                    gameResult = "lose"
                 }
                 else {
                     x = canvas.width/2;
@@ -161,21 +173,50 @@
                 }
             }
         }
-
         if(rightPressed && paddleX < canvas.width-paddleWidth) {
-            paddleX += 7;
+                paddleX += 7;
+            }
+            else if(leftPressed && paddleX > 0) {
+                paddleX -= 7;
+            }
+            x += dx;
+            y += dy;
+            //requestAnimationFrame(draw);
         }
-        else if(leftPressed && paddleX > 0) {
-            paddleX -= 7;
-        }
-
-        x += dx;
-        y += dy;
-        requestAnimationFrame(draw);
+    function startGame() {
+        clearInterval(intervalId)
+        x = canvas.width / 2;
+        y = canvas.height - 30;
+        dx = 2;
+        dy = -2;
+        paddleX = (canvas.width - paddleWidth) / 2;
+        score = 0;
+        lives = 3;
+        gameOverFlag = false;
+        for(var c = 0; c < brickColumnCount; c++) {
+            for(var r = 0; r < brickRowCount; r++) {
+                bricks[c][r].status = 1;
+                }
+            }
+        intervalId = setInterval(draw, 10);
     }
-
-    draw();
+    document.getElementById("startButton").addEventListener("click", startGame);
+    function endMessage() {
+        ctx.font = "bold 16px Arial";
+        ctx.fillStyle = "#355e4a";
+        ctx.textAlign = "center"
+        if (gameResult == "win") {
+            ctx.fillText("CONGRATS YOU WIN AHHH!!!", canvas.width / 2, canvas.height / 2);
+        } else if (gameResult == "lose"){
+            ctx.fillText("BOO! THIS GUY STINKS!!!", canvas.width / 2, canvas.height / 2);
+        }
+        ctx.fillText("Try again?", canvas.width / 2, canvas.height / 2 + 30);
+    }
+    //invalidation.then(() => {
+        //clearInterval(intervalId);
+        //ctx.clearRect(0, 0, canvas.width, canvas.height);
+        //document.getElementById("startButton").removeEventListener("click", startGame);
+    //});
 </script>
-
 </body>
 </html>
