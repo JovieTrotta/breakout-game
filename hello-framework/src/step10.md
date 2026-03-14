@@ -35,7 +35,6 @@ title: HW5 Breakout - Step10 Game Expanded
     var brickPadding = 10;
     var brickOffsetTop = 30;
     var brickOffsetLeft = 30;
-    var offsetLeft = 100;
     var score = 0;
     var lives = 3;
     var gameOverFlag = false;
@@ -68,7 +67,8 @@ title: HW5 Breakout - Step10 Game Expanded
         }
     }
     function mouseMoveHandler(e) {
-        var relativeX = e.clientX - canvas.offsetLeft;
+        const rect = canvas.getBoundingClientRect();
+        const relativeX = e.clientX - rect.left;
         if(relativeX > 0 && relativeX < canvas.width) {
             paddleX = relativeX - paddleWidth/2;
         }
