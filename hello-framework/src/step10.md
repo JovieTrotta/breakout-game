@@ -1,8 +1,10 @@
+---
+title: HW5 Breakout - Step10 Game Expanded
+---
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
-    <title>Gamedev Canvas Workshop - lesson 10: finishing up</title>
     <style>
     * { padding: 0; margin: 0; }
     canvas { background: #E6E0DA; display: block; margin: 0 auto; }
@@ -33,6 +35,7 @@
     var brickPadding = 10;
     var brickOffsetTop = 30;
     var brickOffsetLeft = 30;
+    var offsetLeft = 100;
     var score = 0;
     var lives = 3;
     var gameOverFlag = false;
